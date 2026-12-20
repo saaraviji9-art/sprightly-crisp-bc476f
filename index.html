@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ta"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8c1c1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="பஞ்சபுராணம்">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Panchapuranam</title>
+<meta name="claude:search" content="Panchapuranam is a Tamil devotional app for the Sunday, Monday, Tuesday and Wednesday Panchapuranam recitations. Each day has an audio page with a player and a lyrics page with the Thevaram, Thiruvasagam, Thiruvisaippa, Thirupallandu and Periyapuranam verses, and each lyrics page links to its audio. It has a cream and maroon look with a Natarajar image at the top centre and the TSN Abu Dhabi logo at the top right. Works on phones and desktops; also known as Panchapuranam audio and lyrics, Saiva hymns, Tamil prayer app.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Tamil:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky header (back link | Natarajar centred | TSN logo right), then a single reading column that opens into a 2x2 grid of day cards on wide screens. */
+:root{
+  --bg:#fbf3e1;          /* cream with a gold lean */
+  --surface:#fffaf0;
+  --fg:#2b1a14;
+  --muted:#6b5545;
+  --accent:#8c1c1c;      /* maroon from the TSN slides */
+  --gold:#b27d1f;
+  --line:#e6d2a8;
+  --head-bg:#fff7e6;
+  --btn-a-bg:#14505a;    /* audio button: deep teal */
+  --btn-a-fg:#fff6e0;
+  --focus:#14505a;
+  --serif:'Noto Serif Tamil','Latha','Nirmala UI','Tamil Sangam MN','Noto Serif',serif;
+  --sans:'Noto Sans Tamil','Latha','Nirmala UI','Tamil Sangam MN',system-ui,sans-serif;
+  --lyric-size:1.2rem;
+  --hh:76px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e2f38; --surface:#143e49; --fg:#f6ead2; --muted:#b9c9c4; --accent:#f0c36a; --gold:#e8bd62;
+    --line:#2b5662; --head-bg:#0a2830; --btn-a-bg:#e8bd62; --btn-a-fg:#1d1405; --focus:#f0c36a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e2f38; --surface:#143e49; --fg:#f6ead2; --muted:#b9c9c4; --accent:#f0c36a; --gold:#e8bd62;
+  --line:#2b5662; --head-bg:#0a2830; --btn-a-bg:#e8bd62; --btn-a-fg:#1d1405; --focus:#f0c36a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:1rem;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--head-bg);z-index:30}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.gutter{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+.head{background:var(--head-bg);border-bottom:2px solid var(--gold)}
+.head-in{max-width:none;margin:0;height:var(--hh);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.back{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px 0 4px;font-weight:600;color:var(--accent);font-size:.95rem}
+.back svg{width:20px;height:20px}
+.nat{height:calc(var(--hh) - 12px);width:auto;display:block}
+.logo{justify-self:end;height:calc(var(--hh) - 22px);width:auto;display:block}
+.sub{background:var(--surface);border-bottom:1px solid var(--line)}
+.sub-in{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:10px;padding-block:8px;flex-wrap:wrap}
+.sub-title{font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--accent);margin-right:auto;min-width:0}
+.sub-title small{display:block;font-family:var(--sans);font-weight:400;font-size:.75rem;color:var(--muted);line-height:1.2}
+.sz{display:inline-flex;gap:6px}
+.sz button{min-width:44px;min-height:44px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;font:600 1rem var(--sans);cursor:pointer}
+.sz button:hover{border-color:var(--accent)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;font:600 1rem var(--sans);border:2px solid transparent;cursor:pointer;text-align:center}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-audio{background:var(--btn-a-bg);color:var(--btn-a-fg)}
+.btn-audio:hover{filter:brightness(1.1)}
+.btn-lyrics{border-color:var(--accent);color:var(--accent);background:transparent}
+.btn-lyrics:hover{background:var(--accent);color:var(--bg)}
+
+main{max-width:1040px;margin:0 auto;padding-block:28px 56px}
+h1,h2,h3{font-family:var(--serif);text-wrap:balance;margin:0}
+
+/* home */
+.hero{text-align:center;padding-block:8px 28px}
+.hero h1{font-size:clamp(2rem,7vw,3.4rem);color:var(--accent);line-height:1.25}
+.hero .om{margin:0 0 4px;font-family:var(--serif);font-weight:600;color:var(--gold);font-size:clamp(1.15rem,3.6vw,1.6rem);letter-spacing:.02em}
+.days{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:720px){.days{grid-template-columns:1fr 1fr;gap:20px}}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.day h2{font-size:1.45rem;color:var(--accent);line-height:1.3}
+.day .en{font-size:.8rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.day .parts{margin:0;color:var(--muted);font-size:.95rem}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.acts .btn{flex:1 1 140px}
+.day.pray{grid-column:1/-1}
+.day.pray .acts .btn{flex:0 1 280px}
+.foot{margin-top:36px;text-align:center;color:var(--muted);font-size:.9rem}
+
+/* audio page */
+.page-title{font-size:clamp(1.6rem,5vw,2.4rem);color:var(--accent);line-height:1.3}
+.page-sub{color:var(--muted);margin:4px 0 20px}
+.player{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.player audio{width:100%;min-height:54px}
+.player .meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
+.player .parts{margin:0;color:var(--muted)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
+.pills a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;font-weight:600;background:var(--surface)}
+.pills a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.pills-label{margin-top:28px;font-size:.85rem;color:var(--muted);letter-spacing:.04em}
+.pills-label + .pills{margin-top:8px}
+
+/* lyrics */
+.lyrics{max-width:44rem;margin:0 auto}
+.group{font-size:.95rem;font-weight:600;letter-spacing:.06em;color:var(--gold);margin:34px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.sec{margin-top:30px}
+.sec h2{font-size:1.45rem;color:var(--accent);line-height:1.3;display:flex;gap:10px;align-items:baseline}
+.sec h2 .no{font-family:var(--sans);font-size:.9rem;font-weight:600;color:var(--gold);min-width:1.1em}
+.aerr{flex:1 1 100%;margin:0;font-size:.85rem;color:var(--accent)}
+.lyr-audio{flex:1 1 100%;width:100%;height:44px}
+.sec{scroll-margin-top:240px;padding:10px 12px 10px 8px;margin-left:-12px;margin-right:-12px;border-radius:14px;border-left:4px solid transparent}
+.sec.playing{background:var(--surface);border-left-color:var(--accent)}
+.sec h2.seek{cursor:pointer}
+.by{margin:2px 0 10px;color:var(--muted);font-size:.95rem}
+.verse{font-family:var(--serif);font-size:var(--lyric-size);line-height:1.8;margin:0;padding:0}
+.verse span{display:block;padding-left:1.3em;text-indent:-1.3em;text-wrap:pretty}
+.verse span.in{margin-left:1.4em}
+.ref{margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+.end-actions{margin-top:40px;display:flex;gap:10px;flex-wrap:wrap}
+.end-actions .btn{flex:1 1 180px}
+
+@media (min-width:720px){
+  :root{--hh:96px}
+  main{padding-block:40px 72px}
+  .back{font-size:1rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  .btn,.pills a{transition:background .15s,color .15s,filter .15s}
+}
+</style>
+
+<div class="top">
+  <header class="head gutter">
+    <div class="head-in">
+      <div id="left-slot"></div>
+      <img class="nat" src="img/natarajar.png" alt="நடராஜர்">
+      <img class="logo" src="img/tsn-logo.png" alt="TSN Abu Dhabi">
+    </div>
+  </header>
+  <div id="subbar"></div>
+</div>
+<main class="gutter" id="app" lang="ta"></main>
+
+<script>
+(function(){
+  var ICON_PLAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.2"/><rect x="17" y="14" width="4" height="6" rx="1.2"/></svg>';
+  var ICON_BOOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 0 4 21.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H12v16h6.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>';
+  var ICON_BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+
+  var PARTS='தேவாரம் · திருவாசகம் · திருவிசைப்பா · திருப்பல்லாண்டு · பெரியபுராணம்';
+
+  var DAYS=[
+    {key:'sunday',ta:'ஞாயிற்றுக்கிழமை',short:'ஞாயிறு',en:'Sunday',len:'3:16',audio:'audio/sunday.mp3'},
+    {key:'monday',ta:'திங்கட்கிழமை',short:'திங்கள்',en:'Monday',len:'2:44',audio:'audio/monday.mp3'},
+    {key:'tuesday',ta:'செவ்வாய்க்கிழமை',short:'செவ்வாய்',en:'Tuesday',len:'2:40',audio:'audio/tuesday.mp3'},
+    {key:'wednesday',ta:'புதன்கிழமை',short:'புதன்',en:'Wednesday',len:'2:57',audio:'audio/wednesday.mp3'}
+  ];
+
+  /* lines starting with ~ are indented */
+  var LYRICS={
+  prarthanai:[
+    {h:'விநாயகர் துதி',by:'கபிலதேவ நாயனார் – மூத்த நாயனார் திருஇரட்டை மணிமாலை',lines:[
+      'திருவாக்கும் செய்கருமம் கைகூட்டும் செஞ்சொல்','பெருவாக்கும் பீடும்பெருக்கும் உருவாக்கும்','ஆதலால் வானோரும் ஆனை முகத்தானைக்','காதலால் கூப்புவர்தம் கை.']},
+    {h:'முருகன் துதி',by:'திருமுருகாற்றுப்படை நேரிசை வெண்பா',lines:[
+      'அஞ்சு முகம் தோன்றின் ஆறுமுகம் தோன்றும்','வெஞ்சமரில் அஞ்சல் என வேல் தோன்றும் - நெஞ்சில்','ஒருகால் நினைக்கின் இரு காலும் தோன்றும்','முருகா என்று ஓதுவார் முன்.']},
+    {h:'நால்வர் துதி',lines:[
+      'பூழியர் கோன் வெப்பொழித்த புகலியர் கோன் கழல் போற்றி','ஆழிமிசைக் கல்மிதப்பில் அணைந்த பிரான் அடி போற்றி','வாழிதிரு நாவலூர் வன் தொண்டர் பதம் போற்றி','ஊழிமலி திருவாத வூரர் திருத்தாள் போற்றி போற்றி.']},
+  ],
+  sunday:[
+    {group:'பஞ்சபுராணம்'},
+    {n:1,h:'தேவாரம்',by:'திருஞான சம்பந்தர்',lines:[
+      'தோடுடைய செவியன் விடையேறியோர் தூவெண்மதி சூடிக்','காடுடைய சுடலைப்பொடிபூசி என் உள்ளங்கவர் கள்வன்','ஏடுடைய மலரான் முனைநாட்பணிந் தேத்த அருள் செய்த','பீடுடைய பிரமாபுரம் மேவிய பெம்மானிவ னன்றே.']},
+    {n:2,h:'திருவாசகம்',by:'மாணிக்கவாசகர்',lines:[
+      'நாடகத்தால் உன்னடியார் போல்நடித்து நானடுவே','வீடகத்தே புகுந்திடுவான் மிகப்பெரிதும் விரைகின்றேன்','ஆடகச்சீர் மணிக்குன்றே இடையறா அன்புனக்கென்','ஊடகத்தே நின்றுருகத் தந்தருள்எம் உடையானே.']},
+    {n:3,h:'திருவிசைப்பா',by:'திருமாளிகைத்தேவர்',lines:[
+      'ஒளிவளர் விளக்கே உலப்பிலா ஒன்றே !','~உணர்வுசூழ் கடந்ததோர் உணர்வே !','தெளிவளர் பளிங்கின் திரள்மணிக் குன்றே !','~சித்தத்துள் தித்திக்கும் தேனே !','அளிவளர் உள்ளத்(து) ஆனந்தக் கனியே !','~அம்பலம் ஆடரங் காக','வெளிவளர் தெய்வக் கூத்துகந் தாயைத்','~தொண்டனேன் விளம்புமா விளம்பே.']},
+    {n:4,h:'திருப்பல்லாண்டு',by:'சேந்தனார்',lines:[
+      'மன்னுக தில்லை வளர்கநம் பத்தர்கள் வஞ்சகர் போயகல','பொன்னின்செய் மண்டபத் துள்ளே புகுந்து புவனியெல் லாம்விளங்க','அன்ன நடைமட வாள்உமை கோன்அடி யோமுக் கருள்புரிந்து','பின்னைப் பிறவி யறுக்க நெறிதந்த பித்தற்குப் பல்லாண்டு கூறுதுமே']},
+    {n:5,h:'பெரியபுராணம்',by:'சேக்கிழார்',lines:[
+      'உலகெலாம் உணர்ந்து ஓதற்கு அரியவன்','நிலவு உலாவிய நீர்மலி வேணியன்','அலகில் சோதியன் அம்பலத்து ஆடுவான்','மலர் சிலம்படி வாழ்த்தி வணங்குவாம்']}
+  ],
+  monday:[
+    {n:1,h:'தேவாரம்',by:'திருஞான சம்பந்தர்',ref:'2.66.1',lines:[
+      'மந்திர மாவது நீறு வானவர் மேலது நீறு','சுந்தர மாவது நீறு துதிக்கப் படுவது நீறு','தந்திர மாவது நீறு சமயத்தி லுள்ளது நீறு','செந்துவர் வாயுமை பங்கன் திருவால வாயான் திருநீறே.']},
+    {n:2,h:'திருவாசகம்',by:'மாணிக்கவாசகர்',ref:'8.06.1',lines:[
+      'கடையவ னேனைக் கருணையி னாற்கலந் தாண்டுகொண்ட','விடையவ னேவிட் டிடுதிகண் டாய்விறல் வேங்கையின்தோல்','உடையவ னேமன்னும் உத்தர கோசமங் கைக்கரசே','சடையவ னேதளர்ந் தேனெம் பிரானென்னைத் தாங்கிக்கொள்ளே']},
+    {n:3,h:'திருவிசைப்பா',by:'சேந்தனார் - திருவீழிமிழலை',ref:'9.5.2',lines:[
+      'கற்றவர் விழுங்கும் கற்பகக் கனியைக்','கரையிலாக் கருணைமா கடலை','மற்றவர் அறியா மாணிக்க மலையை','மதிப்பவர் மனமணி விளக்கைச்','செற்றவர் புரங்கள் செற்றஎம் சிவனைத்','திருவீழி மிழலைவீற் றிருந்த','கொற்றவன் றன்னைக் கண்டுகண் டுள்ளம்','குளிரஎன் கண்குளிர்ந் தனவே.']},
+    {n:4,h:'திருப்பல்லாண்டு',by:'சேந்தனார் - கோயில்',ref:'9.29.2',lines:[
+      'மிண்டு மனத்தவர் போமின்கள்','மெய்யடியார்கள் விரைந்து வம்மின்','கொண்டும் கொடுத்தும் குடிகுடி யீசற்காட்','செய்மின் குழாம்புகுந்','தண்டங்கடந்த பொருள்அள வில்லதோர்','ஆனந்த வெள்ளப்பொருள்','பண்டும் இன்றும் என்றும் உள்ளபொருள் என்றே','பல்லாண்டு கூறுதுமே.']},
+    {n:5,h:'பெரியபுராணம்',by:'சேக்கிழார்',ref:'12.1.0.4',lines:[
+      'மதிவளர் சடைமுடி மன்றுளாரை முன்','துதி செயும் நாயன்மார் தூய சொல்மலர்ப்','பொதி நலன் நுகர்தரு புனிதர் பேரவை','விதி முறை உலகினில் விளங்கி வெல்கவே.']}
+  ],
+  tuesday:[
+    {n:1,h:'தேவாரம்',by:'திருஞான சம்பந்தர்',ref:'3.24.1',lines:[
+      'மண்ணின்நல் லவண்ணம் வாழலாம் வைகலும்','எண்ணின்நல் லகதிக்கி யாதுமோர் குறைவிலை','கண்ணின்நல் லஃதுறுங் கழுமல வளநகர்ப்','பெண்ணின்நல் லாளொடும் பெருந்தகை யிருந்ததே.']},
+    {n:2,h:'திருவாசகம்',by:'மாணிக்கவாசகர்',ref:'8.07.1',lines:[
+      'ஆதியும் அந்தமும் இல்லா அரும்பெரும்','~சோதியை யாம்பாடக் கேட்டேயும் வாள்தடங்கண்','மாதே வளருதியோ வன்செவியோ நின்செவிதான்','~மாதேவன் வார்கழல்கள் வாழ்த்திய வாழ்த்தொலிபோய்','வீதிவாய்க் கேட்டலுமே விம்மிவிம்மி மெய்ம்மறந்து','~போதார் அமளியின்மேல் நின்றும் புரண்டிங்ஙன்','ஏதேனும் ஆகாள் கிடந்தாள் என்னேயென்னே','~ஈதே எந்தோழி பரிசேலோர் எம்பாவாய்.']},
+    {n:3,h:'திருவிசைப்பா',by:'கருவூர்த் தேவர் - திரைலோக்கிய சுந்தரம்',ref:'9.12.2',lines:[
+      'நையாத மனத்தினனை நைவிப்பான் இத்தெருவே','ஐயாநீ உலாப்போந்த அன்றுமுதல் இன்றுவரை','கையாரத் தொழுதருவி கண்ணாரச் சொரிந்தாலும்','செய்யாயோ அருள் கோடைத் திரைலோக்கிய சுந்தரனே.']},
+    {n:4,h:'திருப்பல்லாண்டு',by:'சேந்தனார் - கோயில்',ref:'9.29.3',lines:[
+      'நிட்டையி லாஉடல் நீத்தென்னை ஆண்ட','நிகரிலா வண்ணங்களும்','சிட்டன் சிவனடி யாரைச்சீ ராட்டுந்','திறங்களு மேசிந்தித்','தட்டமூர்த் திக்கென் அகம்நெக ஊறும்','அமிர்தினுக் காலநிழற்','பட்டனுக் கென்னைத்தன் பாற்படுத் தானுக்கே','பல்லாண்டு கூறுதுமே.']},
+    {n:5,h:'பெரியபுராணம்',by:'சேக்கிழார்',ref:'12.2.1.1',lines:[
+      'ஆதியாய் நடுவு மாகி அளவிலா அளவும் ஆகிச்','சோதியா யுணர்வு மாகித் தோன்றிய பொருளு மாகிப்','பேதியா ஏக மாகிப் பெண்ணுமாய் ஆணு மாகிப்','போதியா நிற்குந் தில்லைப் பொதுநடம் போற்றி போற்றி.']}
+  ],
+  wednesday:[
+    {n:1,h:'தேவாரம்',by:'திருநாவுக்கரசர்',ref:'4.11.1',lines:[
+      'சொற்றுணை வேதியன் சோதி வானவன்','பொற்றுணைத் திருந்தடி பொருந்தக் கைதொழக்','கற்றுணைப் பூட்டியோர் கடலிற் பாய்ச்சினும்','நற்றுணை யாவது நமச்சி வாயவே.']},
+    {n:2,h:'திருவாசகம்',by:'மாணிக்கவாசகர்',ref:'8.16.1',lines:[
+      'சீரார் பவளங்கால் முத்தங் கயிறாக','ஏராரும் பொற்பலகை ஏறி இனிதமர்ந்து','நாரா யணன் அறியா நாண்மலர்த்தாள் நாயடியேற்கு','ஊராகத் தந்தருளும் உத்தர கோசமங்கை','ஆரா அமுதின் அருட்டா ளிணைபாடிப்','போரார்வேற் கண்மடவீர் பொன்னூசல் ஆடாமோ']},
+    {n:3,h:'திருவிசைப்பா',by:'பூந்துருத்தி நம்பி காடநம்பி - கோயில்',ref:'9.19.4',lines:[
+      'எம்பந்த வல்வினைநோய் தீர்த்திட் டெமையாளும்','சம்பந்தன் காழியர்கோன் றன்னையும்ஆட் கொண்டருளி','அம்புந்து கண்ணாளுந் தானும்அணி தில்லைச்','செம்பொன்செய் அம்பலமே சேர்ந்திருக்கை யாயிற்றே']},
+    {n:4,h:'திருப்பல்லாண்டு',by:'சேந்தனார் - கோயில்',ref:'9.29.9',lines:[
+      'பாலுக்குப் பாலகன் வேண்டி அழுதிடப்','பாற்கடல் ஈந்தபிரான்','மாலுக்குச் சக்கரம் அன்றருள் செய்தவன்','மன்னிய தில்லைதன்னுள்','ஆலிக்கும் அந்தணர் வாழ்கின்ற சிற்றம்','பலமே இடமாகப்','பாலித்து நட்டம் பயிலவல் லானுக்கே','பல்லாண்டு கூறுதுமே.']},
+    {n:5,h:'பெரியபுராணம்',by:'சேக்கிழார்',ref:'12.2.1.2',lines:[
+      'கற்பனை கடந்த சோதி கருணையே யுருவ மாகி','அற்புதக் கோல நீடி யருமறைச் சிரத்தின் மேலாஞ்','சிற்பர வியோம மாகுந் திருச்சிற்றம் பலத்துள் நின்று','பொற்புடன் நடஞ்செய் கின்ற பூங்கழல் போற்றி போற்றி.']}
+  ]};
+
+  var app=document.getElementById('app'), left=document.getElementById('left-slot'), subbar=document.getElementById('subbar');
+  document.documentElement.lang='ta';
+
+  function ttl(d){return d.key==='prarthanai'?d.ta:d.ta+' பஞ்சபுராணம்'}
+  var PRAR={key:'prarthanai',ta:'பிரார்த்தனை',en:'Invocation',audio:null};
+  function dayByKey(k){if(k==='prarthanai')return PRAR;for(var i=0;i<DAYS.length;i++)if(DAYS[i].key===k)return DAYS[i];return null}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function btnAudio(d,cls){return '<a class="btn btn-audio '+(cls||'')+'" href="#'+d.key+'-audio">'+ICON_PLAY+'<span>ஆடியோ</span></a>'}
+  function btnLyrics(d,cls){return '<a class="btn btn-lyrics '+(cls||'')+'" href="#'+d.key+'-lyrics">'+ICON_BOOK+'<span>பாடல் வரிகள்</span></a>'}
+
+  function pills(active,view){
+    return '<div class="pills-label">மற்ற நாட்கள்</div><nav class="pills" aria-label="நாட்கள்">'+DAYS.map(function(d){
+      return '<a href="#'+d.key+'-'+view+'"'+(d.key===active?' aria-current="page"':'')+'>'+d.short+'</a>';
+    }).join('')+'</nav>';
+  }
+
+  function home(){
+    left.innerHTML=''; subbar.innerHTML='';
+    app.innerHTML='<section class="hero"><p class="om">ஓம் நமசிவாய</p><h1>பஞ்சபுராணம்</h1></section>'+
+      '<div class="days"><article class="day pray"><div><h2>'+PRAR.ta+'</h2><div class="en">'+PRAR.en+'</div></div><p class="parts">விநாயகர் துதி · முருகன் துதி · நால்வர் துதி</p><div class="acts">'+btnLyrics(PRAR)+'</div></article>'+DAYS.map(function(d){
+        return '<article class="day"><div><h2>'+d.ta+'</h2><div class="en">'+d.en+' · '+d.len+'</div></div>'+
+          '<p class="parts">'+PARTS+'</p>'+
+          '<div class="acts">'+btnAudio(d)+btnLyrics(d)+'</div></article>';
+      }).join('')+'</div>'+
+      '<p class="foot">TSN அபுதாபி</p>';
+    document.title='Panchapuranam';
+  }
+
+  function setBack(){
+    left.innerHTML='<a class="back" href="#home">'+ICON_BACK+'<span>முகப்பு</span></a>';
+  }
+
+  function audioView(d){
+    setBack(); subbar.innerHTML='';
+    app.innerHTML='<h1 class="page-title">'+ttl(d)+'</h1><p class="page-sub">'+d.en+' Panchapuranam · ஆடியோ</p>'+
+      '<section class="player" aria-label="ஆடியோ">'+
+        '<audio controls preload="metadata" src="'+d.audio+'">உங்கள் உலாவியில் ஆடியோ இயங்கவில்லை.</audio>'+
+        '<div class="meta"><span>நேரம் '+d.len+'</span></div>'+
+        '<p class="parts">'+PARTS+'</p>'+
+        '<div class="acts">'+btnLyrics(d)+'</div>'+
+      '</section>'+pills(d.key,'audio');
+    document.title=d.ta+' ஆடியோ · Panchapuranam';
+    loadAudio(app.querySelector('audio'));
+  }
+
+  function lyricsView(d){
+    setBack();
+    subbar.innerHTML='<div class="sub gutter"><div class="sub-in"><div class="sub-title">'+ttl(d)+'<small>பாடல் வரிகள் · '+d.en+'</small></div>'+
+      '<div class="sz" role="group" aria-label="எழுத்து அளவு"><button type="button" id="sz-dn" aria-label="எழுத்தைச் சிறிதாக்கு">அ−</button><button type="button" id="sz-up" aria-label="எழுத்தைப் பெரிதாக்கு">அ+</button></div>'+
+      (d.audio?'<audio id="lyr-audio" class="lyr-audio" controls preload="metadata" src="'+d.audio+'"></audio>':'')+'</div></div>';
+    var html='<div class="lyrics">';
+    var T=SECTION_TIMES[d.key],si=0;
+    LYRICS[d.key].forEach(function(s){
+      if(s.group){html+='<p class="group">'+esc(s.group)+'</p>';return}
+      var st=T?T[si++]:null;
+      html+='<section class="sec"'+(st!=null?' data-start="'+st+'"':'')+'><h2>'+(s.n?'<span class="no">'+s.n+'</span>':'')+'<span>'+esc(s.h)+'</span></h2>'+
+        (s.by?'<p class="by">'+esc(s.by)+'</p>':'')+
+        '<p class="verse">'+s.lines.map(function(l){
+          return l.charAt(0)==='~'?'<span class="in">'+esc(l.slice(1))+'</span>':'<span>'+esc(l)+'</span>';
+        }).join('')+'</p>'+
+        (s.ref?'<p class="ref">'+esc(s.ref)+'</p>':'')+'</section>';
+    });
+    html+=pills(d.key,'lyrics')+'</div>';
+    app.innerHTML=html;
+    document.title=d.ta+' பாடல் வரிகள் · Panchapuranam';
+    bindSize();
+    bindSync();
+    loadAudio(document.getElementById('lyr-audio'));
+  }
+
+  /* start time in seconds of each of the five parts inside the day's audio (exact for the merged Tuesday and Wednesday clips) */
+  var SECTION_TIMES={tuesday:[0,26.09,76.07,98.07,133.04],wednesday:[0,42.73,93.76,115.37,146.77]};
+  function bindSync(){
+    var a=document.getElementById('lyr-audio');if(!a)return;
+    var secs=[].slice.call(document.querySelectorAll('.sec[data-start]'));
+    if(!secs.length)return;
+    var cur=-1;
+    function mark(i,scroll){if(i===cur)return;cur=i;secs.forEach(function(el,k){el.classList.toggle('playing',k===i)});if(scroll&&i>=0)secs[i].scrollIntoView({behavior:'smooth',block:'start'})}
+    a.addEventListener('timeupdate',function(){var t=a.currentTime,i=-1;for(var k=0;k<secs.length;k++){if(t>=parseFloat(secs[k].dataset.start)-0.05)i=k}mark(i,!a.paused)});
+    a.addEventListener('ended',function(){mark(-1,false)});
+    secs.forEach(function(el){var h=el.querySelector('h2');h.classList.add('seek');h.setAttribute('role','button');h.tabIndex=0;h.title='இங்கிருந்து கேட்க';
+      function go(){a.currentTime=parseFloat(el.dataset.start);a.play().catch(function(){})}
+      h.addEventListener('click',go);h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+  }
+  /* phones can refuse streamed or embedded audio; decode or download it first and play from memory */
+  function loadAudio(a){
+    if(!a)return;var src=a.getAttribute('src');
+    if(!src||src.indexOf('blob:')===0||!window.URL)return;
+    var shown=false;
+    a.addEventListener('error',function(){
+      if(shown||!a.isConnected)return;shown=true;
+      var p=document.createElement('p');p.className='aerr';
+      p.textContent='ஆடியோ இங்கே இயங்கவில்லை. இந்தக் கோப்பை Chrome அல்லது Safari உலாவியில் திறக்கவும்.';
+      a.parentNode.insertBefore(p,a.nextSibling);
+    });
+    function use(buf){a.src=URL.createObjectURL(new Blob([buf],{type:'audio/mpeg'}));a.style.opacity='';a.title='';a.load()}
+    function plain(){a.setAttribute('src',src);a.style.opacity='';a.title='';a.load()}
+    a.removeAttribute('src');a.style.opacity='.5';a.title='ஆடியோ ஏற்றுகிறது…';
+    if(src.indexOf('data:')===0){
+      try{var bin=atob(src.slice(src.indexOf(',')+1)),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);use(u.buffer)}catch(e){plain()}
+      return;
+    }
+    if(!window.fetch){plain();return}
+    fetch(src).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.arrayBuffer()}).then(function(buf){if(a.isConnected)use(buf)}).catch(function(){if(a.isConnected)plain()});
+  }
+  var size=1.2;
+  try{var s=parseFloat(localStorage.getItem('pp-size'));if(s>=1&&s<=2)size=s}catch(e){}
+  function applySize(){document.documentElement.style.setProperty('--lyric-size',size+'rem');try{localStorage.setItem('pp-size',String(size))}catch(e){}}
+  function bindSize(){
+    var dn=document.getElementById('sz-dn'),up=document.getElementById('sz-up');
+    if(!dn||!up)return;
+    dn.onclick=function(){size=Math.max(1,Math.round((size-0.1)*10)/10);applySize()};
+    up.onclick=function(){size=Math.min(2,Math.round((size+0.1)*10)/10);applySize()};
+  }
+  applySize();
+
+  function route(){
+    var h=(location.hash||'').replace('#','');
+    var m=/^(sunday|monday|tuesday|wednesday|prarthanai)-(audio|lyrics)$/.exec(h);
+    if(m&&m[1]==='prarthanai')m[2]='lyrics';
+    if(m){var d=dayByKey(m[1]);if(m[2]==='audio')audioView(d);else lyricsView(d)}
+    else home();
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',route);
+  route();
+})();
+</script>
+
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
+</head></html>
